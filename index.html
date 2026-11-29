@@ -47,9 +47,19 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);border-col
 .hide{display:none!important}.note{font-size:12px;color:var(--mut);margin-top:10px}
 .li{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid var(--bd);font-size:14px;font-weight:500}.li input{width:auto;margin-top:4px}.pill{background:var(--soft);color:var(--teal);font-weight:700;border-radius:99px;padding:2px 10px;font-size:11px;margin-left:6px}.ph{border-left:4px solid var(--em);padding:6px 12px;margin-bottom:10px;font-size:14px}.ph b{display:block}
 @media print{header,.hero,.noprint,.steps,nav,.note{display:none!important}body{background:#fff}.card{border:0;padding:0}main{padding:0}}
+
+.funding-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.fund-stat{background:var(--soft);border:1px solid var(--bd);border-radius:12px;padding:14px}
+.fund-stat strong{display:block;font-size:22px;color:var(--teal)}
+.status{display:inline-block;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700;background:var(--soft);color:var(--teal)}
+.status.approved{background:#D1FAE5;color:#065F46}.status.review{background:#FEF3C7;color:#92400E}.status.declined{background:#FEE2E2;color:#991B1B}
+.fund-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fund-form .full{grid-column:1/-1}
+.fund-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+@media(max-width:640px){.fund-form{grid-template-columns:1fr}.fund-form .full{grid-column:auto}}
 </style></head><body>
 <header><div class="bar"><div class="logo"><i></i>SkillBridge AI</div>
-<nav><button id="t-cand" class="on" onclick="tab('cand')">Candidate Portal</button><button id="t-emp" onclick="tab('emp')">Employer Verification</button><button id="t-samp" onclick="tab('samp')">Sample Profiles</button></nav></div></header>
+<nav><button id="t-cand" class="on" onclick="tab('cand')">Candidate Portal</button><button id="t-emp" onclick="tab('emp')">Employer Verification</button><button id="t-samp" onclick="tab('samp')">Sample Profiles</button><button id="t-fund" onclick="tab('fund')">Funding & Bridging</button></nav></div></header>
 <main>
 <section id="v-cand">
 <div class="hero noprint"><h1>Turn Lost Paperwork Into Verified Opportunity.</h1>
@@ -77,7 +87,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);border-col
 <div id="qbtn"><button class="btn ghost" style="color:var(--teal)" onclick="go(1)">Back</button><button class="btn" onclick="submitA()">Submit for Evaluation</button></div></div>
 
 <div id="p3" class="hide"><div class="card" id="pcard"></div>
-<div class="noprint"><button class="btn em" id="savebtn" onclick="saveDir()">Save to Employer Directory</button><button class="btn" onclick="window.print()">Print / Download Passport</button><button class="btn ghost" style="color:var(--teal)" onclick="startFresh()">New Candidate</button><div id="sv" class="ok"></div></div></div>
+<div class="noprint"><button class="btn em" id="savebtn" onclick="saveDir()">Save to Employer Directory</button><button class="btn" onclick="openFundingForCandidate()">Explore Funding & Bridging Support</button><button class="btn" onclick="window.print()">Print / Download Passport</button><button class="btn ghost" style="color:var(--teal)" onclick="startFresh()">New Candidate</button><div id="sv" class="ok"></div></div></div>
 </section>
 
 <section id="v-emp" class="hide">
@@ -93,6 +103,77 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);border-col
 </section>
 
 <section id="v-samp" class="hide"><div class="card"><h2>Sample Profiles</h2><p class="sub">Verified demonstration profiles representing displaced professionals across Kenya. Load one into the intake form or view its verified passport.</p><div class="pgrid" id="sg"></div></div></section>
+
+<section id="v-fund" class="hide">
+  <div class="hero">
+    <h1>Bridge the Gap. Fund the Next Step.</h1>
+    <p>Find a suitable bridging or re-certification pathway, estimate the support you need, and submit a funding request.</p>
+    <div class="note" style="color:#CBD5E1">Prototype notice: funding opportunities and decisions shown here are illustrative. No real funds are issued through this demo.</div>
+  </div>
+
+  <div class="card">
+    <h2>How funding support works</h2>
+    <p class="sub">A candidate's assessment and professional pathway should guide the support they request.</p>
+    <div class="funding-grid">
+      <div class="fund-stat"><strong>1</strong>Identify the gap<p class="note">Use the skills passport and bridging recommendation.</p></div>
+      <div class="fund-stat"><strong>2</strong>Choose a pathway<p class="note">Select a course, assessment or re-certification step.</p></div>
+      <div class="fund-stat"><strong>3</strong>Request support<p class="note">Explain the cost and amount of assistance needed.</p></div>
+      <div class="fund-stat"><strong>4</strong>Track the request<p class="note">Follow the application status from submission to decision.</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Funding eligibility self-check</h2>
+    <p class="sub">This checklist helps candidates prepare. It is not an official eligibility decision or guarantee of funding.</p>
+    <div id="fund-checklist">
+      <label class="li"><input type="checkbox" id="fc1"> I have completed or started a SkillBridge skills assessment.</label>
+      <label class="li"><input type="checkbox" id="fc2"> I can identify a specific bridging course, assessment or re-certification requirement.</label>
+      <label class="li"><input type="checkbox" id="fc3"> I can provide an estimated cost or a quotation from a training provider.</label>
+      <label class="li"><input type="checkbox" id="fc4"> I am willing to provide supporting information if a funding partner requests it.</label>
+    </div>
+    <div class="fund-actions">
+      <button class="btn" onclick="checkFundingReadiness()">Check application readiness</button>
+      <span id="fund-ready" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Submit a bridging or re-certification funding request</h2>
+    <p class="sub">Complete the details below. You can submit a request even if you have not completed every readiness item.</p>
+    <form id="fund-form" onsubmit="submitFunding(event)">
+      <div class="fund-form">
+        <div><label for="f-name">Full name</label><input id="f-name" required maxlength="100" placeholder="Your full name"></div>
+        <div><label for="f-id">SkillBridge Verification ID (optional)</label><input id="f-id" placeholder="SB-KE-2026-XXXX"></div>
+        <div><label for="f-prof">Professional field</label><select id="f-prof" required></select></div>
+        <div><label for="f-type">Type of support</label><select id="f-type" required><option value="">Choose support type</option><option>Bridging course</option><option>Professional re-certification</option><option>Competency assessment fee</option><option>Examination fee</option><option>Document verification / recognition fee</option><option>Other training support</option></select></div>
+        <div class="full"><label for="f-programme">Course, assessment or certification required</label><input id="f-programme" required maxlength="180" placeholder="Name of the course or professional requirement"></div>
+        <div><label for="f-provider">Training provider / institution</label><input id="f-provider" required maxlength="150" placeholder="Institution name (or To be confirmed)"></div>
+        <div><label for="f-cost">Estimated total cost (KES)</label><input id="f-cost" type="number" min="1" step="1" required placeholder="e.g. 25000"></div>
+        <div><label for="f-request">Funding requested (KES)</label><input id="f-request" type="number" min="1" step="1" required placeholder="e.g. 20000"></div>
+        <div><label for="f-contribution">Your contribution (KES)</label><input id="f-contribution" type="number" min="0" step="1" value="0" required></div>
+        <div class="full"><label for="f-reason">Why do you need this support?</label><textarea id="f-reason" rows="4" required minlength="20" maxlength="1200" placeholder="Explain how this training will help you meet professional requirements and access work."></textarea></div>
+        <div class="full"><label for="f-evidence">Supporting evidence (optional)</label><input id="f-evidence" type="text" maxlength="250" placeholder="e.g. course quotation, assessment report or provider contact"></div>
+      </div>
+      <p class="note">Do not enter passwords, bank PINs, full identity-document numbers or other sensitive credentials. This prototype stores applications only in this browser.</p>
+      <div id="fund-error" class="err" aria-live="polite"></div>
+      <button class="btn em" type="submit">Submit funding request</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>My funding applications</h2>
+    <p class="sub">Applications saved in this browser are listed below. Keep your reference number for follow-up.</p>
+    <div id="my-funding-list"></div>
+  </div>
+
+  <div class="card">
+    <h2>Administrator: funding application management</h2>
+    <p class="sub">Demonstration controls for reviewing requests and updating their status. This is not a secure administrator login.</p>
+    <div class="note">For a live service, this area must be protected by authenticated role-based access and a secure database.</div>
+    <div id="admin-funding-list"></div>
+  </div>
+</section>
+
 </main>
 <script>
 const PROFS=["Software & Cloud Tech","Healthcare & Nursing","Accounting & Finance","Education & Teaching","Supply Chain & Logistics"];
@@ -131,8 +212,8 @@ let prog={};try{prog=JSON.parse(localStorage.getItem("sbprog")||"{}")}catch(e){}
 SAMPLES.forEach((s,i)=>{if(!((s.id+"b0") in prog)){prog[s.id+"b0"]=1;prog[s.id+"w0"]=1;if(i%2===0){prog[s.id+"b1"]=1;prog[s.id+"w1"]=1}}});
 function tog(k,v){prog[k]=v;try{localStorage.setItem("sbprog",JSON.stringify(prog))}catch(e){}}
 function chk(r,g,items,ro){return items.map((t,i)=>{const k=r.id+g+i;return `<label class="li"><input type="checkbox" ${prog[k]?"checked":""} ${ro?"disabled":""} onchange="tog('${k}',this.checked)"> ${t}</label>`}).join("")}
-$("prof").innerHTML=PROFS.map(p=>`<option>${p}</option>`).join("");
-function tab(t){["cand","emp","samp"].forEach(x=>{$("v-"+x).classList.toggle("hide",x!==t);$("t-"+x).classList.toggle("on",x===t)});if(t==="emp")dirList();window.scrollTo(0,0)}
+$("prof").innerHTML=PROFS.map(p=>`<option>${p}</option>`).join("");$("f-prof").innerHTML=PROFS.map(p=>`<option>${p}</option>`).join("");
+function tab(t){["cand","emp","samp","fund"].forEach(x=>{$("v-"+x).classList.toggle("hide",x!==t);$("t-"+x).classList.toggle("on",x===t)});if(t==="emp")dirList();if(t==="fund")renderFunding();window.scrollTo(0,0)}
 function go(n){["p1","p2","p3"].forEach((p,i)=>$(p).classList.toggle("hide",i+1!==n));["s1","s2","s3"].forEach((s,i)=>$(s).className=i+1<n?"done":i+1===n?"on":"");if(n===1)window.scrollTo(0,$("steps").offsetTop-70)}
 function startFresh(){tab("cand");["name","yrs","role","skills"].forEach(i=>$(i).value="");$("dtxt").textContent="Optional: tap to upload any PDF or image (ID, letter, photo of a certificate)";$("e1").textContent="";go(1);$("name").focus()}
 function loadSample(i){const s=SAMPLES[i];tab("cand");$("name").value=s.name;$("loc").value=s.loc;$("prof").value=s.prof;$("yrs").value=s.yrs;$("role").value=s.role;$("skills").value=s.skills;$("e1").textContent="";go(1);$("dtxt").innerHTML='<span class="ok">✓ Sample transcript_scan.pdf: Document Metadata Scanned &amp; Analyzed</span>';window.scrollTo({top:$("steps").offsetTop-70,behavior:"smooth"})}
@@ -174,4 +255,54 @@ $("ve").textContent="";$("vres").innerHTML=`<div class="card"><div class="ok" st
 function dirList(){const all=[...SAMPLES,...saved];$("dirl").innerHTML=all.map(r=>`<button class="btn ghost" style="color:var(--teal)" onclick="$('vid').value='${r.id}';lookup()">${esc(r.name)} · ${r.id}</button>`).join("")}
 $("sg").innerHTML=SAMPLES.map((s,i)=>`<div class="pc"><b>${s.name}</b><div class="sub" style="margin:2px 0 8px">${s.prof} · ${s.loc} · ${s.yrs} yrs</div><div style="font-size:13px;margin-bottom:10px">${s.role}</div><span class="badge">${s.score}% · ${level(s.score)[0]}</span><div style="margin-top:10px"><button class="btn" onclick="loadSample(${i})">Load in Intake</button><button class="btn ghost" style="color:var(--teal)" onclick="tab('emp');$('vid').value='${s.id}';lookup()">View Passport</button></div></div>`).join("");
 dirList();
+
+// Funding & bridging support: browser-only prototype data.
+let fundingApps=[];
+try{fundingApps=JSON.parse(localStorage.getItem("sbfunding")||"[]")}catch(e){fundingApps=[]}
+function saveFundingApps(){try{localStorage.setItem("sbfunding",JSON.stringify(fundingApps))}catch(e){alert("Could not save this application in this browser.")}}
+function moneyKES(n){return "KES "+Number(n||0).toLocaleString("en-KE")}
+function fundingStatusClass(s){return s==="Approved"?"approved":s==="Declined"?"declined":s==="More information requested"?"review":""}
+function checkFundingReadiness(){
+  const checks=["fc1","fc2","fc3","fc4"].filter(id=>$(id).checked).length;
+  const out=$("fund-ready");
+  out.className=checks===4?"ok":"note";
+  out.textContent=checks===4?"Ready to prepare an application. This is not a funding approval.":checks+" of 4 preparation items completed. You can still submit a request.";
+}
+function submitFunding(event){
+  event.preventDefault();
+  const name=$("f-name").value.trim(),id=$("f-id").value.trim().toUpperCase();
+  const prof=$("f-prof").value,type=$("f-type").value,programme=$("f-programme").value.trim();
+  const provider=$("f-provider").value.trim(),cost=Number($("f-cost").value);
+  const requested=Number($("f-request").value),contribution=Number($("f-contribution").value);
+  const reason=$("f-reason").value.trim();
+  const error=$("fund-error");error.textContent="";
+  if(id&&!/^SB-KE-\d{4}-\d{4}$/.test(id)){error.textContent="Enter a valid SkillBridge ID or leave that field blank.";return}
+  if(!Number.isFinite(cost)||!Number.isFinite(requested)||!Number.isFinite(contribution)||cost<=0||requested<=0||contribution<0||requested+contribution>cost){error.textContent="Check the amounts. Funding requested plus your contribution cannot exceed the estimated total cost.";return}
+  const app={
+    ref:"FUND-"+new Date().getFullYear()+"-"+Math.random().toString(36).slice(2,8).toUpperCase(),
+    name,id,prof,type,programme,provider,cost,requested,contribution,reason,
+    evidence:$("f-evidence").value.trim(),status:"Submitted",submitted:new Date().toISOString()
+  };
+  fundingApps.unshift(app);saveFundingApps();$("fund-form").reset();$("f-contribution").value="0";
+  $("fund-error").className="ok";$("fund-error").textContent="Request submitted in this browser. Reference: "+app.ref;
+  renderFunding();
+}
+function renderFunding(){
+  const mine=$("my-funding-list"),admin=$("admin-funding-list");
+  if(!fundingApps.length){mine.innerHTML='<p class="note">No funding requests have been submitted in this browser yet.</p>';admin.innerHTML='<p class="note">No applications to review.</p>';return}
+  mine.innerHTML=fundingApps.map(a=>`<div class="pc" style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><b>${esc(a.programme)}</b><span class="status ${fundingStatusClass(a.status)}">${esc(a.status)}</span></div><div class="note">${esc(a.ref)} · ${esc(a.name)} · ${esc(a.prof)}</div><p>Requested: <b>${moneyKES(a.requested)}</b> of ${moneyKES(a.cost)}</p><div class="note">Submitted ${new Date(a.submitted).toLocaleDateString()}</div>${a.adminNote?'<p class="note">Update: '+esc(a.adminNote)+'</p>':''}</div>`).join("");
+  admin.innerHTML=fundingApps.map((a,i)=>`<div class="pc" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><b>${esc(a.ref)}</b><span class="status ${fundingStatusClass(a.status)}">${esc(a.status)}</span></div><p><b>${esc(a.name)}</b> · ${esc(a.prof)}${a.id?" · "+esc(a.id):""}</p><p>${esc(a.type)}: ${esc(a.programme)}</p><p>Provider: ${esc(a.provider)} · Total: ${moneyKES(a.cost)} · Requested: ${moneyKES(a.requested)}</p><p>${esc(a.reason)}</p><label for="fa-status-${i}">Update status</label><select id="fa-status-${i}"><option ${a.status==="Submitted"?"selected":""}>Submitted</option><option ${a.status==="Under review"?"selected":""}>Under review</option><option ${a.status==="More information requested"?"selected":""}>More information requested</option><option ${a.status==="Approved"?"selected":""}>Approved</option><option ${a.status==="Declined"?"selected":""}>Declined</option><option ${a.status==="Completed"?"selected":""}>Completed</option></select><label for="fa-note-${i}" style="margin-top:8px">Administrator note</label><textarea id="fa-note-${i}" rows="2" maxlength="500" placeholder="Optional update for the candidate">${esc(a.adminNote||"")}</textarea><div class="fund-actions"><button class="btn" onclick="updateFunding(${i})">Save update</button></div></div>`).join("");
+}
+function updateFunding(i){
+  if(!fundingApps[i])return;
+  fundingApps[i].status=$("fa-status-"+i).value;
+  fundingApps[i].adminNote=$("fa-note-"+i).value.trim();
+  saveFundingApps();renderFunding();
+}
+function openFundingForCandidate(){
+  tab("fund");
+  if(cur){$("f-name").value=cur.name;$("f-id").value=cur.id;$("f-prof").value=cur.prof;$("f-programme").value=PATH[cur.prof]||"";}
+  window.scrollTo(0,0);
+}
+
 </script></body></html>
